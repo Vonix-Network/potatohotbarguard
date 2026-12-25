@@ -1,0 +1,129 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Pinned host jar: Poisonous Potato Update 0.2.02a (NeoForge 1.21.1), the exact jar on Boogaloo.
+// Local copy wins if present (libs/ or -Preimaginingpotatoes_jar=...); otherwise it is downloaded
+// from the CurseForge CDN into build/host-mods and SHA-256-verified, so clean checkouts (CI
+// included) build without a local copy. The host jar is compileOnly only — never bundled.
+def hostJarName = 'reimaginingpotatoes-1.21-0.2.02a-neoforge.jar'
+def hostJarUrl = 'https://mediafilez.forgecdn.net/files/5498/921/reimaginingpotatoes-1.21-0.2.02a-neoforge.jar'
+def hostJarSha256 = '0bae66516b4157f67a9d0f53328ce3e76520542971feaa0fcff160fd1ae3c214'
+def hostJarDownload = layout.buildDirectory.file("host-mods/${hostJarName}").get().asFile
+def libsJar = file("libs/${hostJarName}")
+def overrideJar = project.findProperty('reimaginingpotatoes_jar') ? file(project.findProperty('reimaginingpotatoes_jar')) : null
+def potatoesJar = overrideJar != null ? overrideJar : (libsJar.isFile() ? libsJar : hostJarDownload)
+
+tasks.register('downloadPotatoesJar') {
+    onlyIf { !potatoesJar.isFile() }
+    outputs.file(hostJarDownload)
+    doLast {
+        hostJarDownload.parentFile.mkdirs()
+        logger.lifecycle("Downloading pinned Poisonous Potato Update jar: ${hostJarUrl}")
+        new URL(hostJarUrl).withInputStream { input ->
+            hostJarDownload.withOutputStream { output -> output << input }
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    validateAccessTransformers = true
+
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run-server')
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    // The patch targets the audited upstream artifact and never bundles it.
+    compileOnly files(potatoesJar)
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.register('verifyPotatoesPin') {
+    doLast {
+        if (!potatoesJar.isFile()) {
+            throw new GradleException("Pinned Poisonous Potato Update jar is missing: ${potatoesJar}")
+        }
+        if (potatoesJar.name != 'reimaginingpotatoes-1.21-0.2.02a-neoforge.jar') {
+            throw new GradleException("Refusing to build against an unrecognised Poisonous Potato Update jar: ${potatoesJar.name}")
+        }
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        potatoesJar.withInputStream { input ->
+            byte[] buffer = new byte[65536]
+            int read
+            while ((read = input.read(buffer)) != -1) {
+                digest.update(buffer, 0, read)
+            }
+        }
+        def hash = digest.digest().collect { String.format('%02x', it) }.join()
+        if (hash != hostJarSha256) {
+            throw new GradleException("Poisonous Potato Update pin hash mismatch: ${hash}")
+        }
+        logger.lifecycle("Potatoes pin OK: ${potatoesJar} (${potatoesJar.length()} bytes, sha256 ${hash})")
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn 'downloadPotatoesJar', 'verifyPotatoesPin'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version           : minecraft_version,
+            neo_version                 : neo_version,
+            neo_version_range           : neo_version_range,
+            loader_version_range        : loader_version_range,
+            reimaginingpotatoes_version : reimaginingpotatoes_version,
+            mod_id                      : mod_id,
+            mod_name                    : mod_name,
+            mod_license                 : mod_license,
+            mod_version                 : mod_version,
+            mod_authors                 : mod_authors,
+            mod_description             : mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : mod_authors,
+                'MixinConfigs'          : "${mod_id}.mixins.json",
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

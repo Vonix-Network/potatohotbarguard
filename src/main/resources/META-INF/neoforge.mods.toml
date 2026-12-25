@@ -1,0 +1,46 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+issueTrackerURL = "https://github.com/Vonix-Network/potatohotbarguard/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''Client-side crash fix for Poisonous Potato Update 0.2.02a.
+
+The upstream client mixin GuiMixin injects at the TAIL of Gui.renderItemHotbar and calls
+getCameraPlayer().getInventory() without a null check. The vanilla body is guarded by its own
+null check, but the TAIL injector still runs when that guard skips rendering, so the client
+throws NullPointerException whenever the camera entity is not a player (disconnect/reconnect
+frames, spectating a non-player entity).
+
+This mod shadows reimaginingpotatoes.mixins.json with the unsafe client.GuiMixin entry removed
+and reimplements the same hotbar HOVERED flag refresh safely in its own ClientGuiMixin.
+
+Clients install this jar. Servers do not need it.'''
+
+[[dependencies.potatohotbarguardbqa4]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.potatohotbarguardbqa4]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.potatohotbarguardbqa4]]
+modId = "reimaginingpotatoes"
+type = "required"
+versionRange = "[0.2.02a,0.2.03)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[mixins]]
+config = "${mod_id}.mixins.json"

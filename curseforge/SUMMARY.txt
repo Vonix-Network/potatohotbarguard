@@ -1,0 +1,1 @@
+Client-side fix for a Poisonous Potato Update 0.2.02a crash that closes Minecraft while the hotbar draws. Client-only.

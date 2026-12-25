@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="potatoverify"
+version="1.0.0"
+displayName="Potato Hotbar Guard Verify Harness"
+description='''Throwaway harness: reproduces the Poisonous Potato Update Gui.renderItemHotbar null-camera-player crash inside a real NeoForge client, with the upstream jar alone and with the guard jar present. Never ships.'''
+
+[[dependencies.potatoverify]]
+    modId="neoforge"
+    mandatory=true
+    versionRange="[21.1.0,)"
+    ordering="NONE"
+    side="CLIENT"

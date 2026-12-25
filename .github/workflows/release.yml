@@ -1,0 +1,80 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Build
+        run: ./gradlew clean build --no-daemon
+
+      - name: Validate artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          jars=(build/libs/potatohotbarguardbqa4-*.jar)
+          test "${#jars[@]}" -eq 1
+          jar="${jars[0]}"
+          test -s "$jar"
+          unzip -t "$jar" >/dev/null
+          unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q 'modId = "potatohotbarguardbqa4"'
+          unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q 'modId = "reimaginingpotatoes"'
+          unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q 'versionRange = "\[0.2.02a,0.2.03)"'
+          unzip -Z1 "$jar" | grep -q '^potatohotbarguardbqa4.mixins.json$'
+          unzip -Z1 "$jar" | grep -q '^reimaginingpotatoes.mixins.json$'
+          unzip -Z1 "$jar" | grep -q '^network/vonix/potatohotbarguard/PotatoHotbarGuard.class$'
+          unzip -Z1 "$jar" | grep -q '^network/vonix/potatohotbarguard/mixin/ClientGuiMixin.class$'
+          # The upstream mixin class is never copied into this jar.
+          ! unzip -Z1 "$jar" | grep -q 'com/nine/reimaginingpotatoes'
+          # Shadow config must be the pinned upstream config with exactly one entry removed:
+          # client.GuiMixin, the crashing handler.
+          upstream="$(ls build/host-mods/libs/reimaginingpotatoes-*.jar build/host-mods/reimaginingpotatoes-*.jar libs/reimaginingpotatoes-*.jar 2>/dev/null | head -1)"
+          test -n "$upstream"
+          unzip -p "$upstream" reimaginingpotatoes.mixins.json > /tmp/upstream-mixins.json
+          unzip -p "$jar" reimaginingpotatoes.mixins.json > /tmp/shadow-mixins.json
+          python3 - <<'EOF'
+          import json, sys
+          up = json.load(open('/tmp/upstream-mixins.json'))
+          shadow = json.load(open('/tmp/shadow-mixins.json'))
+          expected = {k: v for k, v in up.items() if k != 'client'}
+          expected['client'] = [c for c in up['client'] if c != 'client.GuiMixin']
+          if shadow != expected:
+              sys.exit("shadow config differs from upstream beyond removing client.GuiMixin")
+          if 'client.GuiMixin' in json.dumps(shadow):
+              sys.exit("shadow config still lists client.GuiMixin")
+          print("shadow config diff OK: only client.GuiMixin removed")
+          EOF
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="${GITHUB_REF_NAME#v}"
+            [[ "$jar" == *"-${tag}.jar" ]]
+            unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q "version = \"${tag#1.21.1-}\""
+          fi
+          (cd build/libs && sha256sum "$(basename "$jar")") | tee SHA256SUMS
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: false
+          files: |
+            build/libs/*.jar
+            SHA256SUMS
+          generate_release_notes: true

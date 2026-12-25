@@ -1,0 +1,12 @@
+		Poisonous Potato Update: Hotbar Crash Fix 1.0.0 (potatohotbarguardbqa4)
+[22:58:38] [main/WARN] [mixin/]: Reference map 'reimaginingpotatoes.refmap.json' for reimaginingpotatoes.mixins.json could not be read. If this is a development environment you can ignore this message
+[22:58:53] [modloading-worker-0/INFO] [potatohotbarguardbqa4/]: [potatohotbarguardbqa4] reimaginingpotatoes.mixins.json resolves to union:/home/vibegonex/DEV/reimaginingpotatoes-hotbar-null-fix/harness/run/mods/potatohotbarguardbqa4-1.21.1-1.0.0.jar%23181!/reimaginingpotatoes.mixins.json (ours, sha256[:16]=14cd7c1975edf356)
+[22:58:53] [modloading-worker-0/INFO] [potatohotbarguardbqa4/]: [potatohotbarguardbqa4] active for Poisonous Potato Update 0.2.02a: null camera player in Gui.renderItemHotbar is guarded (shadowed config from: union:/home/vibegonex/DEV/reimaginingpotatoes-hotbar-null-fix/harness/run/mods/potatohotbarguardbqa4-1.21.1-1.0.0.jar%23181!/reimaginingpotatoes.mixins.json)
+[22:58:54] [Render thread/WARN] [mixin/]: @Final field BEACON_LOCATION:Lnet/minecraft/resources/ResourceLocation; in reimaginingpotatoes.mixins.json:client.BeaconScreenMixin from mod reimaginingpotatoes should be final
+[22:58:55] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/potatoverify, mod/reimaginingpotatoes, mod/potatohotbarguardbqa4, mod/neoforge
+POTATOVERIFY_TICK screen=net.minecraft.client.gui.screens.AccessibilityOnboardingScreen
+POTATOVERIFY_BEGIN
+POTATOVERIFY_GUI_HANDLERS [handler$zcn000$potatohotbarguardbqa4$potatohotbarguard$refreshHovered]
+POTATOVERIFY_CAMERA_PLAYER null
+POTATOVERIFY_RESULT renderItemHotbar outcome=RETURNED
+POTATOVERIFY_END

@@ -1,0 +1,10 @@
+POTATOVERIFY_TICK screen=net.minecraft.client.gui.screens.AccessibilityOnboardingScreen
+POTATOVERIFY_BEGIN
+POTATOVERIFY_GUI_HANDLERS [handler$zci000$reimaginingpotatoes$renderItemHotbar]
+POTATOVERIFY_CAMERA_PLAYER null
+POTATOVERIFY_RESULT renderItemHotbar outcome=THREW java.lang.NullPointerException message="Cannot invoke "net.minecraft.world.entity.player.Player.getInventory()" because "player" is null"
+POTATOVERIFY_FRAME TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.Gui.handler$zci000$reimaginingpotatoes$renderItemHotbar(Gui.java:1506)
+POTATOVERIFY_FRAME TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.Gui.renderItemHotbar(Gui.java:655)
+POTATOVERIFY_FRAME java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+POTATOVERIFY_FRAME java.base/java.lang.reflect.Method.invoke(Method.java:580)
+POTATOVERIFY_END

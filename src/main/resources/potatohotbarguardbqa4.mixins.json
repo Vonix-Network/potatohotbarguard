@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "network.vonix.potatohotbarguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientGuiMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
