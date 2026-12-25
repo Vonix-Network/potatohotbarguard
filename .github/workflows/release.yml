@@ -46,7 +46,7 @@ jobs:
           ! unzip -Z1 "$jar" | grep -q 'com/nine/reimaginingpotatoes'
           # Shadow config must be the pinned upstream config with exactly one entry removed:
           # client.GuiMixin, the crashing handler.
-          upstream="$(ls build/host-mods/libs/reimaginingpotatoes-*.jar build/host-mods/reimaginingpotatoes-*.jar libs/reimaginingpotatoes-*.jar 2>/dev/null | head -1)"
+          upstream="$({ find build/host-mods libs -maxdepth 2 -name 'reimaginingpotatoes-*.jar' 2>/dev/null || true; } | head -1)"
           test -n "$upstream"
           unzip -p "$upstream" reimaginingpotatoes.mixins.json > /tmp/upstream-mixins.json
           unzip -p "$jar" reimaginingpotatoes.mixins.json > /tmp/shadow-mixins.json
