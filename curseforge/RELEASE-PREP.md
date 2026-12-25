@@ -50,7 +50,7 @@ upstream update stops with a clear error; say so in the description (already inc
 ## Artifact
 
 - `potatohotbarguardbqa4-1.21.1-1.0.0.jar`
-- sha256 `03e3138ac2a6845fdfdb867606250bf64fa8b7fa820cf42badc20caba6bf3ad2`
+- sha256 `198ebc4fc13b063fd70a21b8cdca34ef3843bab23be635e2e0635ffe9370ff96`
 - Upload metadata: displayName `Poisonous Potato Update: Hotbar Crash Fix 1.0.0`,
   releaseType `release`, gameVersionNames `["Client","NeoForge","1.21.1"]`.
 

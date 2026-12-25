@@ -4,8 +4,11 @@ Date: 2026-12-24. Environment: Linux, NeoForge **21.1.267** dedicated server and
 **21.1.219** dev client, Minecraft **1.21.1**, Java 21 (Adoptium). Client runs headless via
 `xvfb-run` with Mesa llvmpipe. Every result below is a copy of a real log line.
 
-Artifact under test: `potatohotbarguardbqa4-1.21.1-1.0.0.jar`
-sha256 `03e3138ac2a6845fdfdb867606250bf64fa8b7fa820cf42badc20caba6bf3ad2`.
+Artifact under test: `potatohotbarguardbqa4-1.21.1-1.0.0.jar` (the GitHub release asset downloaded from
+`Vonix-Network/potatohotbarguard` tag `v1.21.1-1.0.0`), sha256
+`198ebc4fc13b063fd70a21b8cdca34ef3843bab23be635e2e0635ffe9370ff96`.
+A local `./gradlew build` produces a byte-identical jar payload with different zip timestamps
+(`03e3138a…`); the release asset is canonical.
 
 Note on the upstream jar: the public CurseForge NeoForge file for 0.2.02a does not construct on
 NeoForge 21.1.267 in a standalone boot (it references `SpawnPlacementRegisterEvent`, the NeoForge
@@ -71,7 +74,7 @@ NeoForge 21.1.267 dedicated server, `mods/` = upstream test copy + the guard jar
 
 ```
 [modloading-worker-0/INFO] [potatohotbarguardbqa4/]: ... reimaginingpotatoes.mixins.json resolves to .../potatohotbarguardbqa4-1.21.1-1.0.0.jar!/reimaginingpotatoes.mixins.json (ours, sha256[:16]=14cd7c1975edf356)
-[Server thread/INFO] [minecraft/DedicatedServer]: Done (4.835s)! For help, type "help"
+[Server thread/INFO] [minecraft/DedicatedServer]: Done (4.899s)! For help, type "help"
 ```
 
 The common-side mixins in the shadowed config all applied and the server started cleanly; the
